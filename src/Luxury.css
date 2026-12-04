@@ -1,0 +1,4 @@
+/* Luxury.css has been retired.
+   The scrapbook aesthetic, theme variables, language switcher and all
+   responsive rules now live in App.css. This file is kept only so that
+   any leftover `import './Luxury.css'` in other entry points is a no-op. */
