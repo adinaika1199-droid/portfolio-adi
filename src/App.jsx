@@ -10,8 +10,8 @@ import {
   Mail,
   MapPin,
   Menu,
-  Music,
-  Plane,
+  MessageCircle,
+  Phone,
   Send,
   Sparkles,
   Sun,
@@ -108,7 +108,6 @@ function ThemeSwitcher({ theme, onChange, labels }) {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [sent, setSent] = useState(false)
   const [language, setLanguage] = useState(() => localStorage.getItem('lang') || 'ky')
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark')
 
@@ -125,13 +124,6 @@ function App() {
   }, [language])
 
   const closeMenu = () => setMenuOpen(false)
-
-  const submitForm = (e) => {
-    e.preventDefault()
-    setSent(true)
-    e.currentTarget.reset()
-    setTimeout(() => setSent(false), 4000)
-  }
 
   const switchLang = (lang) => { setLanguage(lang); closeMenu() }
 
@@ -235,16 +227,6 @@ function App() {
 
             <div className="photo-polaroid photo-side">
               <img src={PHOTO_SIDE} alt={t.secondPortraitAlt} />
-            </div>
-
-            <div className="notebook-card">
-              <span className="paperclip" aria-hidden="true" />
-              <p>
-                {t.littleWorld.split(' ')[0]}<br />{t.world}
-              </p>
-              <div className="notebook-icons" aria-hidden="true">
-                <Camera size={17} /><Coffee size={17} /><Music size={17} /><Plane size={17} /><BookOpen size={17} />
-              </div>
             </div>
 
             <div className="stickers" aria-hidden="true">
@@ -429,28 +411,23 @@ function App() {
             <h2>{t.contactTitle[0]}<br /><em>{t.contactTitle[1]}</em></h2>
             <p className="contact-lead">{t.contactText}</p>
             <div className="contact-details">
-              <a href="mailto:adina@example.com"><Mail size={16} /> adina@example.com</a>
-              <span><MapPin size={16} /> Bishkek, Kyrgyzstan</span>
+              <a className="contact-link contact-phone" href="tel:+996500110714">
+                <span className="contact-icon"><Phone size={18} /></span>
+                <span className="contact-text"><small>Телефон</small>0500 11 07 14</span>
+              </a>
+              <a className="contact-link contact-whatsapp" href="https://wa.me/996500110714" target="_blank" rel="noopener noreferrer">
+                <span className="contact-icon"><MessageCircle size={18} /></span>
+                <span className="contact-text"><small>WhatsApp</small>Написать в WhatsApp</span>
+                <ArrowUpRight className="contact-arrow" size={16} />
+              </a>
+              <a className="contact-link contact-telegram" href="https://t.me/adiname3" target="_blank" rel="noopener noreferrer">
+                <span className="contact-icon"><Send size={18} /></span>
+                <span class="contact-text"><small>Telegram</small>@adiname3</span>
+                <ArrowUpRight className="contact-arrow" size={16} />
+              </a>
+              <span className="contact-location"><MapPin size={16} /> Bishkek, Kyrgyzstan</span>
             </div>
           </div>
-
-          <form className="contact-form" onSubmit={submitForm} noValidate>
-            <label htmlFor="name">
-              <span>{t.name}</span>
-              <input type="text" id="name" name="name" required placeholder={t.name} />
-            </label>
-            <label htmlFor="email">
-              <span>{t.email}</span>
-              <input type="email" id="email" name="email" required placeholder={t.email} />
-            </label>
-            <label htmlFor="message">
-              <span>{t.message}</span>
-              <textarea id="message" name="message" rows={4} required placeholder={t.messagePlaceholder} />
-            </label>
-            <button type="submit" className="button button-coral">
-              {sent ? t.sent : t.send} {!sent && <Send size={15} />}
-            </button>
-          </form>
         </section>
 
       </main>
