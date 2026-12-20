@@ -5,6 +5,7 @@ import {
   BriefcaseBusiness,
   Download,
   MapPin,
+  Menu,
   MessageCircle,
   Phone,
   Send,
@@ -12,6 +13,7 @@ import {
   Sun,
   Moon,
   Feather,
+  X,
 } from 'lucide-react'
 import './App.css'
 import { translations } from './translations'
@@ -101,11 +103,31 @@ function ThemeSwitcher({ theme, onChange, labels }) {
 // ─── App ─────────────────────────────────────────────────────────────────────
 
 function App() {
+  const getPageFromHash = () => {
+    const hash = window.location.hash.replace('#', '')
+    return ['about', 'education', 'skills', 'achievements', 'projects', 'contact'].includes(hash) ? hash : 'home'
+  }
+
+  const [activePage, setActivePage] = useState(getPageFromHash)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [language, setLanguage] = useState(() => localStorage.getItem('lang') || 'ky')
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark')
 
   const t = translations[language]
   const u = ui[language]
+
+  useEffect(() => {
+    const syncPage = () => {
+      setActivePage(getPageFromHash())
+      setMenuOpen(false)
+    }
+    window.addEventListener('hashchange', syncPage)
+    return () => window.removeEventListener('hashchange', syncPage)
+  }, [])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [activePage])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -116,15 +138,94 @@ function App() {
     localStorage.setItem('lang', language)
   }, [language])
 
+  useEffect(() => {
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [])
+
   const switchLang = (lang) => setLanguage(lang)
+
+  const goToPage = (page) => {
+    setActivePage(page)
+    setMenuOpen(false)
+    if (page === 'home') {
+      history.pushState(null, '', `${window.location.pathname}${window.location.search}`)
+    } else {
+      history.pushState(null, '', `#${page}`)
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  const navItems = [
+    ['about', t.nav.about],
+    ['education', t.nav.education],
+    ['skills', t.nav.skills],
+    ['achievements', t.achievementsLabel],
+    ['projects', t.nav.projects],
+    ['contact', t.nav.contact],
+  ]
+
+  const closeMenu = () => setMenuOpen(false)
 
   return (
     <div className="site-shell">
 
+      <div className="top-bar" aria-label="Header controls">
+        <a className="top-brand" href="#home" aria-label="Adina — home" onClick={(event) => { event.preventDefault(); goToPage('home') }}>
+          <span className="top-brand-mark">A</span>
+          <span className="top-brand-name">ADINA<span>.</span></span>
+        </a>
+
+        <nav className={`header-nav${menuOpen ? ' open' : ''}`} aria-label="Section navigation">
+          {navItems.map(([page, label]) => (
+            <a
+              key={page}
+              href={`#${page}`}
+              className={activePage === page ? 'active' : ''}
+              onClick={(event) => { event.preventDefault(); goToPage(page) }}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="header-actions">
+          <div className="hero-settings">
+            <ThemeSwitcher theme={theme} onChange={setTheme} labels={u.themes} />
+            <div className="language-switcher" role="group" aria-label={t.languageLabel}>
+              {['ky', 'ru', 'en'].map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => switchLang(lang)}
+                  className={language === lang ? 'active' : ''}
+                  aria-pressed={language === lang}
+                >
+                  {lang.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            className="header-menu-button"
+            type="button"
+            aria-label={menuOpen ? t.closeLabel : t.menuLabel}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={19} /> : <Menu size={19} />}
+          </button>
+        </div>
+      </div>
+
       <main>
 
         {/* ── Hero + scrapbook ── */}
-        <section className="hero-section" id="home">
+        <section className="hero-section" id="home" hidden={activePage !== 'home'}>
           <div className="hero-copy">
             <div className="eyebrow"><Sparkles size={14} /> {t.eyebrow}</div>
             <p className="hero-kicker">{t.kicker}</p>
@@ -134,7 +235,7 @@ function App() {
             </h1>
             <p className="hero-lead">{t.nameLead}</p>
             <div className="hero-actions">
-              <a className="button button-dark" href="#projects">
+              <a className="button button-dark" href="#projects" onClick={(event) => { event.preventDefault(); goToPage('projects') }}>
                 {t.viewProjects} <ArrowDown size={17} />
               </a>
               <a className="button button-coral" href={RESUME_URL} download="Резюме — Омурбаева Адина.pdf">
@@ -160,27 +261,10 @@ function App() {
               {t.stickers.map((s) => <span key={s}>{s}</span>)}
             </div>
           </div>
-
-          <div className="hero-settings">
-            <ThemeSwitcher theme={theme} onChange={setTheme} labels={u.themes} />
-            <div className="language-switcher" role="group" aria-label={t.languageLabel}>
-              {['ky', 'ru', 'en'].map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  onClick={() => switchLang(lang)}
-                  className={language === lang ? 'active' : ''}
-                  aria-pressed={language === lang}
-                >
-                  {lang.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </div>
         </section>
 
         {/* ── Marquee ── */}
-        <section className="marquee" aria-label="Interests">
+        <section className="marquee" aria-label="Interests" hidden={activePage !== 'home'}>
           <div className="marquee-track" aria-hidden="true">
             {[0, 1].map((g) => (
               <div className="marquee-group" key={g}>
@@ -193,7 +277,7 @@ function App() {
         </section>
 
         {/* ── About ── */}
-        <section className="section about-section" id="about">
+        <section className="section about-section" id="about" hidden={activePage !== 'about'}>
           <div className="section-heading">
             <p className="section-label">{t.aboutLabel}</p>
             <h2>{t.aboutTitle[0]}<br />{t.aboutTitle[1]}</h2>
@@ -218,7 +302,7 @@ function App() {
         </section>
 
         {/* ── Education ── */}
-        <section className="section education-section" id="education">
+        <section className="section education-section" id="education" hidden={activePage !== 'education'}>
           <div className="section-heading">
             <p className="section-label">{t.educationLabel}</p>
             <h2>{t.educationTitle[0]}<br />{t.educationTitle[1]}</h2>
@@ -237,7 +321,7 @@ function App() {
         </section>
 
         {/* ── Skills ── */}
-        <section className="section skills-section" id="skills">
+        <section className="section skills-section" id="skills" hidden={activePage !== 'skills'}>
           <div className="section-heading">
             <p className="section-label">{t.skillsLabel}</p>
             <h2>{t.skillsTitle[0]}<br />{t.skillsTitle[1]}</h2>
@@ -265,7 +349,7 @@ function App() {
         </section>
 
         {/* ── Achievements ── */}
-        <section className="section achievements-section" id="achievements">
+        <section className="section achievements-section" id="achievements" hidden={activePage !== 'achievements'}>
           <div className="section-heading">
             <p className="section-label">{t.achievementsLabel}</p>
             <h2>{t.achievementsTitle[0]}<br />{t.achievementsTitle[1]}</h2>
@@ -281,7 +365,7 @@ function App() {
         </section>
 
         {/* ── Projects — real project only ── */}
-        <section className="section projects-section" id="projects">
+        <section className="section projects-section" id="projects" hidden={activePage !== 'projects'}>
           <div className="projects-header">
             <div className="section-heading">
               <p className="section-label">{t.projectsLabel}</p>
@@ -322,7 +406,7 @@ function App() {
         </section>
 
         {/* ── Goal band ── */}
-        <section className="goal-section">
+        <section className="goal-section" hidden={activePage !== 'projects'}>
           <div className="goal-icon"><BriefcaseBusiness size={34} /></div>
           <div>
             <p className="goal-label section-label">{t.goalLabel}</p>
@@ -332,7 +416,7 @@ function App() {
         </section>
 
         {/* ── Contact ── */}
-        <section className="section contact-section" id="contact">
+        <section className="section contact-section" id="contact" hidden={activePage !== 'contact'}>
           <div className="contact-copy">
             <p className="section-label">{t.contactLabel}</p>
             <h2>{t.contactTitle[0]}<br /><em>{t.contactTitle[1]}</em></h2>
@@ -360,7 +444,7 @@ function App() {
       </main>
 
       <footer>
-        <a className="footer-brand brand" href="#home">ADINA<span>.</span></a>
+        <a className="footer-brand brand" href="#home" onClick={(event) => { event.preventDefault(); goToPage('home') }}>ADINA<span>.</span></a>
         <p>{t.footer}</p>
         <div className="social-links" aria-label="Social">
           <a href="https://github.com" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
