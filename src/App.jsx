@@ -2,14 +2,9 @@ import { useState, useEffect } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
-  BookOpen,
   BriefcaseBusiness,
-  Camera,
-  Coffee,
   Download,
-  Mail,
   MapPin,
-  Menu,
   MessageCircle,
   Phone,
   Send,
@@ -17,7 +12,6 @@ import {
   Sun,
   Moon,
   Feather,
-  X,
 } from 'lucide-react'
 import './App.css'
 import { translations } from './translations'
@@ -107,7 +101,6 @@ function ThemeSwitcher({ theme, onChange, labels }) {
 // ─── App ─────────────────────────────────────────────────────────────────────
 
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false)
   const [language, setLanguage] = useState(() => localStorage.getItem('lang') || 'ky')
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark')
 
@@ -123,76 +116,10 @@ function App() {
     localStorage.setItem('lang', language)
   }, [language])
 
-  const closeMenu = () => setMenuOpen(false)
-
-  const switchLang = (lang) => { setLanguage(lang); closeMenu() }
-
-  const navItems = [
-    ['#about',     t.nav.about],
-    ['#vision',    t.nav.vision],
-    ['#education', t.nav.education],
-    ['#skills',    t.nav.skills],
-    ['#projects',  t.nav.projects],
-  ]
+  const switchLang = (lang) => setLanguage(lang)
 
   return (
     <div className="site-shell">
-
-      {/* ── Navbar ── */}
-      <nav className="nav" aria-label="Main navigation">
-        <a className="brand" href="#home" onClick={closeMenu}>
-          ADINA<span>.</span>
-        </a>
-
-        <button
-          className="menu-button"
-          type="button"
-          aria-label={menuOpen ? t.closeLabel : t.menuLabel}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((o) => !o)}
-        >
-          {menuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
-
-        <div className={`nav-side${menuOpen ? ' open' : ''}`}>
-          <div className="nav-links">
-            {navItems.map(([href, label]) => (
-              <a key={href} href={href} onClick={closeMenu}>{label}</a>
-            ))}
-            <a className="nav-contact" href="#contact" onClick={closeMenu}>
-              {t.nav.contact} <ArrowUpRight size={15} />
-            </a>
-          </div>
-
-          <div className="nav-controls">
-            <a
-              className="resume-button"
-              href={RESUME_URL}
-              download="Резюме — Омурбаева Адина.pdf"
-              onClick={closeMenu}
-            >
-              <Download size={14} />
-              <span>{u.resume}</span>
-            </a>
-
-            <ThemeSwitcher theme={theme} onChange={setTheme} labels={u.themes} />
-
-            <div className="language-switcher" role="group" aria-label={t.languageLabel}>
-              {['ky', 'ru', 'en'].map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  onClick={() => switchLang(lang)}
-                  className={language === lang ? 'active' : ''}
-                  aria-pressed={language === lang}
-                >
-                  {lang.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </nav>
 
       <main>
 
@@ -233,6 +160,23 @@ function App() {
               {t.stickers.map((s) => <span key={s}>{s}</span>)}
             </div>
           </div>
+
+          <div className="hero-settings">
+            <ThemeSwitcher theme={theme} onChange={setTheme} labels={u.themes} />
+            <div className="language-switcher" role="group" aria-label={t.languageLabel}>
+              {['ky', 'ru', 'en'].map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => switchLang(lang)}
+                  className={language === lang ? 'active' : ''}
+                  aria-pressed={language === lang}
+                >
+                  {lang.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* ── Marquee ── */}
@@ -270,23 +214,6 @@ function App() {
                 </a>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* ── Vision ── */}
-        <section className="section vision-section" id="vision">
-          <div className="section-heading">
-            <p className="section-label">{t.visionLabel}</p>
-            <h2>{t.visionTitle[0]}<br />{t.visionTitle[1]}</h2>
-          </div>
-          <p className="vision-intro">{t.visionIntro}</p>
-          <div className="vision-grid">
-            {t.goals.map((goal, i) => (
-              <article className="vision-item" key={goal}>
-                <span className="vision-index">0{i + 1}</span>
-                <p>{goal}</p>
-              </article>
-            ))}
           </div>
         </section>
 
