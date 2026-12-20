@@ -349,7 +349,7 @@ function App() {
               </a>
               <a className="contact-link contact-telegram" href="https://t.me/adiname3" target="_blank" rel="noopener noreferrer">
                 <span className="contact-icon"><Send size={18} /></span>
-                <span class="contact-text"><small>Telegram</small>@adiname3</span>
+                <span className="contact-text"><small>Telegram</small>@adiname3</span>
                 <ArrowUpRight className="contact-arrow" size={16} />
               </a>
               <span className="contact-location"><MapPin size={16} /> Bishkek, Kyrgyzstan</span>
